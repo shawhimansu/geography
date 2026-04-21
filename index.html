@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>India Geography Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1b2a;--bg2:#162032;--card:#1a2840;--card2:#1f3050;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.14);
+  --text:#eef2f7;--text2:#8fa3be;--text3:#4d6282;
+  --saffron:#f97316;--gold:#f5c842;--green:#22c55e;
+  --correct:#10b981;--wrong:#ef4444;
+  --r:12px;
+}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:1rem 0.75rem 2rem;}
+h1,h2,h3{font-family:'Baloo 2',cursive}
+
+.header{text-align:center;margin-bottom:1rem}
+.header h1{font-size:1.9rem;font-weight:800;background:linear-gradient(120deg,var(--saffron) 0%,var(--gold) 50%,var(--green) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header p{font-size:0.82rem;color:var(--text2);margin-top:2px}
+.stripe{width:72px;height:4px;border-radius:3px;margin:6px auto 0;display:flex;overflow:hidden}
+.stripe span{flex:1}
+.stripe span:nth-child(1){background:var(--saffron)}
+.stripe span:nth-child(2){background:#fff}
+.stripe span:nth-child(3){background:var(--green)}
+
+.mode-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:0.9rem;max-width:580px;width:100%}
+.mode-btn{flex:1;min-width:80px;padding:6px 10px;border-radius:20px;border:1px solid var(--border2);background:var(--card);font-family:'Baloo 2',cursive;font-size:0.82rem;color:var(--text2);cursor:pointer;transition:all 0.15s}
+.mode-btn:hover{background:var(--card2);color:var(--text)}
+.mode-btn.active{background:rgba(249,115,22,0.15);border-color:var(--saffron);color:var(--saffron);font-weight:700}
+
+.scorebar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:0.9rem}
+.pill{background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:4px 14px;font-size:0.78rem;color:var(--text2);display:flex;align-items:center;gap:5px}
+.pill strong{color:var(--text);font-family:'Baloo 2',cursive;font-size:0.95rem}
+.dot8{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+.question-box{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:0.9rem 1.2rem;text-align:center;margin-bottom:0.8rem;max-width:600px;width:100%;position:relative;overflow:hidden}
+.question-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--saffron),var(--gold),var(--green))}
+.q-label{font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:3px}
+.q-text{font-family:'Baloo 2',cursive;font-size:1.3rem;font-weight:700;line-height:1.3}
+.q-hint{font-size:0.75rem;color:var(--text3);margin-top:4px;font-style:italic}
+
+.feedback{border-radius:var(--r);padding:0.55rem 1rem;text-align:center;font-family:'Baloo 2',cursive;font-size:0.95rem;font-weight:600;margin-bottom:0.7rem;max-width:600px;width:100%;opacity:0;transform:translateY(-6px);transition:all 0.2s;pointer-events:none}
+.feedback.show{opacity:1;transform:none}
+.feedback.ok{background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.35);color:#34d399}
+.feedback.no{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.35);color:#f87171}
+
+.map-wrap{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:0.8rem;max-width:600px;width:100%}
+#india-svg{width:100%;height:auto;display:block;cursor:default}
+
+/* State paths */
+.sp{fill:#1e4080;stroke:#0d1b2a;stroke-width:1;cursor:pointer;transition:fill 0.12s}
+.sp:hover{fill:#2a5aaa}
+.sp.hit-correct{fill:var(--correct) !important;filter:drop-shadow(0 0 5px rgba(16,185,129,0.7))}
+.sp.hit-wrong{fill:var(--wrong) !important;filter:drop-shadow(0 0 5px rgba(239,68,68,0.5))}
+.sp.reveal{fill:#f59e0b !important}
+
+/* City dots */
+.city-g{cursor:pointer}
+.city-g .cdot{fill:#f5c842;stroke:#0d1b2a;stroke-width:1.5;transition:r 0.12s}
+.city-g:hover .cdot{r:7}
+.city-g.hit-correct .cdot{fill:var(--correct)}
+.city-g.hit-wrong .cdot{fill:var(--wrong)}
+.city-g.reveal .cdot{fill:#f59e0b}
+
+.prog-track{height:5px;background:rgba(255,255,255,0.06);border-radius:3px;margin-top:0.75rem;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--saffron),var(--gold));border-radius:3px;transition:width 0.4s ease}
+
+.btn-next{background:linear-gradient(135deg,var(--saffron),#e8620a);color:#fff;border:none;border-radius:24px;padding:9px 26px;font-family:'Baloo 2',cursive;font-size:0.95rem;font-weight:700;cursor:pointer;margin-top:0.7rem;display:none;transition:transform 0.15s}
+.btn-next:hover{transform:scale(1.04)}
+.btn-next.show{display:inline-block}
+
+.results-screen{display:none;flex-direction:column;align-items:center;gap:1rem;max-width:420px;width:100%}
+.results-screen.show{display:flex}
+.res-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:2rem 1.5rem;width:100%;text-align:center}
+.res-card h2{font-size:1.7rem;background:linear-gradient(135deg,var(--saffron),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.big-num{font-size:3.8rem;font-family:'Baloo 2',cursive;font-weight:800;color:var(--gold);line-height:1;margin-top:0.5rem}
+.grade{font-size:1.05rem;font-weight:700;margin-top:0.8rem}
+.grade-sub{font-size:0.8rem;color:var(--text2);margin-top:3px}
+.stat-row{display:flex;gap:10px;margin-top:1.2rem}
+.sbox{flex:1;background:var(--bg2);border-radius:8px;padding:10px 6px;text-align:center}
+.sbox .n{font-size:1.3rem;font-family:'Baloo 2',cursive;font-weight:700}
+.sbox .l{font-size:0.68rem;color:var(--text2);margin-top:1px}
+.sbox.c .n{color:#34d399}.sbox.w .n{color:#f87171}.sbox.s .n{color:var(--gold)}
+.btn-restart{background:linear-gradient(135deg,var(--saffron),#e8620a);color:#fff;border:none;border-radius:24px;padding:11px 34px;font-family:'Baloo 2',cursive;font-size:1.05rem;font-weight:700;cursor:pointer;transition:transform 0.15s;margin-top:0.4rem}
+.btn-restart:hover{transform:scale(1.04)}
+
+/* Tooltip */
+.tip{position:absolute;background:#1a2840;border:1px solid rgba(249,115,22,0.4);border-radius:6px;padding:4px 10px;font-size:12px;color:#eef2f7;pointer-events:none;white-space:nowrap;z-index:10;opacity:0;transition:opacity 0.15s;font-family:'Nunito',sans-serif}
+.tip.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🗺️ India Explorer Quiz</h1>
+  <p>Click the correct location on the map of India</p>
+  <div class="stripe"><span></span><span></span><span></span></div>
+</div>
+
+<div class="mode-tabs">
+  <button class="mode-btn active" onclick="setMode('states')">🏛️ States</button>
+  <button class="mode-btn" onclick="setMode('capitals')">🏙️ Capitals</button>
+  <button class="mode-btn" onclick="setMode('cities')">📍 Cities</button>
+  <button class="mode-btn" onclick="setMode('mixed')">🎲 Mixed</button>
+</div>
+
+<div class="scorebar">
+  <div class="pill"><span class="dot8" style="background:var(--gold)"></span>Score <strong id="score-v">0</strong></div>
+  <div class="pill">Q <strong id="qn">1</strong> / <strong id="qt">10</strong></div>
+  <div class="pill"><span class="dot8" style="background:#34d399"></span>Streak <strong id="streak-v">0</strong>🔥</div>
+</div>
+
+<div class="feedback" id="fb"></div>
+
+<div class="question-box" id="qbox">
+  <div class="q-label" id="q-num-label">Question 1 of 10</div>
+  <div class="q-text" id="q-text">Loading…</div>
+  <div class="q-hint" id="q-hint"></div>
+</div>
+
+<div class="map-wrap" id="map-wrap" style="position:relative">
+  <div class="tip" id="tip"></div>
+  <svg id="india-svg" viewBox="0 0 900 870" xmlns="http://www.w3.org/2000/svg">
+    <g id="states-layer"></g>
+    <g id="cities-layer"></g>
+    <g id="labels-layer" style="pointer-events:none;user-select:none"></g>
+  </svg>
+  <div class="prog-track"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <div style="text-align:center"><button class="btn-next" id="btn-next" onclick="nextQ()">Next Question →</button></div>
+</div>
+
+<div class="results-screen" id="results">
+  <div class="res-card">
+    <h2>Quiz Complete! 🎉</h2>
+    <div class="big-num" id="final-score">0</div>
+    <div style="font-size:0.8rem;color:var(--text2)">points</div>
+    <div class="grade" id="grade-msg"></div>
+    <div class="grade-sub" id="grade-sub"></div>
+    <div class="stat-row">
+      <div class="sbox c"><div class="n" id="rc">0</div><div class="l">Correct</div></div>
+      <div class="sbox w"><div class="n" id="rw">0</div><div class="l">Wrong</div></div>
+      <div class="sbox s"><div class="n" id="rs">0</div><div class="l">Best Streak</div></div>
+    </div>
+  </div>
+  <button class="btn-restart" onclick="restartGame()">Play Again 🗺️</button>
+</div>
+
+<script>
+// ── PATHS EXTRACTED DIRECTLY FROM YOUR MAP IMAGE ──
+// Each component's contour traced from the actual PNG pixels
+// Component index → state identified by centroid lat/lon analysis
+
+const STATES = [
+  // Identified by centroid coordinates mapped back to lat/lon
+  {id:"RJ",  name:"Rajasthan",        capital:"Jaipur",         hint:"India's largest state, land of kings & Thar Desert",        pathIdx:1},
+  {id:"JK",  name:"Jammu & Kashmir",  capital:"Srinagar",       hint:"Northernmost UT, Dal Lake & Mughal Gardens",                 pathIdx:2},
+  {id:"MP",  name:"Madhya Pradesh",   capital:"Bhopal",         hint:"Heart of India, Khajuraho & Sanchi",                         pathIdx:3},
+  {id:"MH",  name:"Maharashtra",      capital:"Mumbai",         hint:"Bollywood & India's financial capital",                      pathIdx:4},
+  {id:"UP",  name:"Uttar Pradesh",    capital:"Lucknow",        hint:"Most populous state, home of Taj Mahal & Varanasi",          pathIdx:5},
+  {id:"KA",  name:"Karnataka",        capital:"Bengaluru",      hint:"Silicon Valley of India, Mysore Palace",                     pathIdx:6},
+  {id:"GJ",  name:"Gujarat",          capital:"Gandhinagar",    hint:"Birthplace of Gandhi, Asiatic lions, Rann of Kutch",         pathIdx:7},
+  {id:"OD",  name:"Odisha",           capital:"Bhubaneswar",    hint:"Konark Sun Temple, Puri Jagannath, tribal culture",          pathIdx:8},
+  {id:"AP",  name:"Andhra Pradesh",   capital:"Amaravati",      hint:"Tirupati temple, long Bay of Bengal coast",                  pathIdx:9},
+  {id:"TN",  name:"Tamil Nadu",       capital:"Chennai",        hint:"Land of Dravidian temples & Carnatic music",                 pathIdx:10},
+  {id:"CG",  name:"Chhattisgarh",     capital:"Raipur",         hint:"Rich in minerals, tribal heartland of India",                pathIdx:11},
+  {id:"TG",  name:"Telangana",        capital:"Hyderabad",      hint:"Youngest state 2014, Charminar & IT hub",                    pathIdx:12},
+  {id:"AR",  name:"Arunachal Pradesh",capital:"Itanagar",       hint:"Land of the Dawn-lit Mountains, borders China",              pathIdx:13},
+  {id:"BR",  name:"Bihar",            capital:"Patna",          hint:"Bodh Gaya where Buddha attained enlightenment",              pathIdx:14},
+  {id:"WB",  name:"West Bengal",      capital:"Kolkata",        hint:"Home of Tagore, Durga Puja & Sundarbans",                    pathIdx:15},
+  {id:"AS",  name:"Assam",            capital:"Dispur",         hint:"Tea gardens & one-horned rhinoceros",                        pathIdx:16},
+  {id:"JH",  name:"Jharkhand",        capital:"Ranchi",         hint:"Steel & coal heartland, formed in 2000",                     pathIdx:17},
+  {id:"UK",  name:"Uttarakhand",      capital:"Dehradun",       hint:"Haridwar, Rishikesh, Kedarnath & char dham yatra",           pathIdx:18},
+  {id:"HR",  name:"Haryana",          capital:"Chandigarh",     hint:"Surrounds Delhi, birthplace of Haryanvi culture",            pathIdx:19},
+  {id:"KL",  name:"Kerala",           capital:"Thiruvananthapuram", hint:"God's Own Country, backwaters & spices",                 pathIdx:20},
+  {id:"MN",  name:"Manipur",          capital:"Imphal",         hint:"Cradle of polo, gateway to Southeast Asia",                  pathIdx:21},
+  {id:"NL",  name:"Nagaland",         capital:"Kohima",         hint:"Land of Nagas, Hornbill Festival",                           pathIdx:22},
+  {id:"ML",  name:"Meghalaya",        capital:"Shillong",       hint:"Abode of Clouds, wettest place on Earth",                    pathIdx:23},
+  {id:"MZ",  name:"Mizoram",          capital:"Aizawl",         hint:"Blue Mountain state, almost fully forested",                 pathIdx:24},
+  {id:"SK",  name:"Sikkim",           capital:"Gangtok",        hint:"Smallest state, Himalayan kingdom near Kangchenjunga",       pathIdx:25},
+];
+
+// These are the exact SVG paths traced from your uploaded image
+const RAW_PATHS = [
+  {idx:1,  cx:274.2, cy:311.1, path:`M 281.8,214.0 L 268.8,218.5 L 258.8,240.7 L 228.8,270.9 L 202.2,276.4 L 192.2,266.3 L 167.7,297.6 L 183.2,306.1 L 183.2,327.3 L 194.7,331.3 L 208.2,359.5 L 254.8,369.0 L 265.3,398.2 L 287.8,407.8 L 300.3,383.6 L 294.3,378.1 L 297.8,357.0 L 310.8,353.9 L 310.8,364.0 L 323.4,363.5 L 325.9,382.6 L 349.9,380.1 L 349.4,357.5 L 362.9,351.4 L 344.9,349.4 L 339.9,338.3 L 383.4,307.1 L 364.9,310.6 L 369.9,297.6 L 361.9,283.0 L 352.4,286.5 L 352.9,273.9 L 330.9,280.9 L 316.4,241.7 L 297.3,238.1 L 295.3,221.5 Z`},
+  {idx:2,  cx:345.0, cy:116.3, path:`M 274.8,28.7 L 259.8,44.3 L 294.3,73.0 L 277.8,88.1 L 280.3,127.4 L 325.4,151.5 L 301.3,165.1 L 301.8,185.3 L 283.3,203.4 L 284.3,214.5 L 311.8,218.5 L 314.8,227.6 L 334.4,223.0 L 353.9,202.9 L 322.4,159.6 L 329.4,147.0 L 337.9,177.2 L 366.4,205.4 L 379.4,186.3 L 404.4,186.3 L 393.9,148.0 L 400.9,144.0 L 407.0,153.1 L 420.0,144.0 L 407.0,106.7 L 433.0,87.6 L 439.0,66.0 L 416.0,54.4 L 369.9,65.5 L 325.9,23.7 Z`},
+  {idx:3,  cx:384.9, cy:401.0, path:`M 498.1,370.6 L 469.5,358.0 L 437.5,360.5 L 435.5,349.9 L 414.5,359.0 L 395.4,348.9 L 406.0,376.1 L 387.9,380.1 L 386.4,346.9 L 405.5,322.7 L 388.9,309.1 L 343.4,337.3 L 346.9,347.9 L 365.4,349.9 L 352.4,358.5 L 349.9,384.1 L 331.9,380.6 L 318.4,392.2 L 322.4,367.0 L 308.8,366.0 L 309.3,357.0 L 301.8,362.0 L 300.8,394.7 L 293.3,408.3 L 280.8,408.8 L 273.8,440.0 L 330.4,465.2 L 358.9,448.1 L 369.9,458.2 L 408.5,450.6 L 443.0,460.7 L 456.5,430.0 L 482.5,410.8 L 468.5,391.2 L 495.1,391.7 Z`},
+  {idx:4,  cx:322.6, cy:512.6, path:`M 247.8,603.7 L 263.8,613.7 L 272.8,607.7 L 268.8,590.1 L 307.3,577.0 L 309.8,563.4 L 328.4,568.4 L 365.9,534.7 L 383.4,498.4 L 427.5,512.0 L 433.0,533.7 L 436.0,520.1 L 449.5,516.1 L 438.5,505.0 L 438.0,467.7 L 444.0,464.7 L 407.5,454.6 L 363.9,461.2 L 358.9,450.6 L 329.4,468.2 L 323.4,459.2 L 289.3,452.1 L 284.3,443.1 L 272.3,445.6 L 271.3,452.1 L 283.3,454.6 L 267.3,464.2 L 270.8,474.8 L 257.8,477.8 L 249.3,493.4 L 235.8,493.4 Z`},
+  {idx:5,  cx:445.4, cy:304.3, path:`M 371.9,212.0 L 358.4,235.6 L 369.4,272.9 L 365.4,287.5 L 376.4,305.1 L 400.9,308.1 L 408.5,319.7 L 400.9,341.9 L 389.4,350.4 L 402.4,341.9 L 408.0,353.4 L 437.5,346.9 L 457.0,360.0 L 470.0,352.4 L 489.0,367.5 L 499.1,367.0 L 500.6,385.7 L 509.1,390.2 L 517.6,370.6 L 512.6,353.9 L 531.6,337.8 L 542.6,337.8 L 528.1,324.7 L 526.6,316.2 L 534.6,312.2 L 525.6,297.0 L 473.5,279.4 L 442.5,257.8 L 417.0,254.8 L 390.4,228.1 L 382.4,233.6 L 374.4,229.6 Z`},
+  {idx:6,  cx:320.1, cy:645.1, path:`M 359.9,543.8 L 334.9,561.4 L 330.9,572.4 L 311.3,567.4 L 310.8,581.0 L 291.3,581.5 L 274.3,591.1 L 276.3,608.2 L 268.3,613.7 L 270.8,632.9 L 262.8,638.9 L 276.3,662.6 L 283.3,695.8 L 331.9,731.0 L 360.4,721.5 L 354.4,713.9 L 357.4,703.4 L 364.9,696.3 L 376.4,697.3 L 384.4,686.2 L 367.4,668.6 L 342.9,671.6 L 337.4,633.9 L 347.4,633.4 L 344.9,614.2 L 357.9,609.7 L 358.4,600.6 L 350.9,596.6 L 362.4,568.4 L 357.4,566.4 L 363.9,556.8 Z`},
+  {idx:7,  cx:209.4, cy:415.9, path:`M 128.1,376.1 L 127.1,384.7 L 139.7,379.6 L 132.1,387.2 L 152.7,408.8 L 185.7,403.8 L 177.2,418.9 L 144.2,422.4 L 183.2,467.7 L 196.2,470.7 L 222.7,460.7 L 231.8,432.5 L 238.8,429.5 L 244.3,472.3 L 237.8,486.9 L 246.8,482.8 L 251.8,488.9 L 256.3,472.8 L 268.8,472.3 L 260.8,463.2 L 271.3,457.2 L 270.3,425.4 L 281.8,416.9 L 255.8,389.2 L 251.8,371.1 L 205.7,361.5 L 198.7,372.1 L 191.2,366.5 L 176.2,372.1 L 144.2,366.5 L 142.2,374.6 Z`},
+  {idx:8,  cx:543.9, cy:483.3, path:`M 622.7,449.1 L 586.2,427.4 L 582.6,442.0 L 557.6,438.5 L 558.1,429.0 L 543.1,433.0 L 534.1,429.0 L 521.6,440.5 L 518.1,460.2 L 511.1,467.2 L 497.6,466.7 L 490.0,476.3 L 498.1,504.5 L 477.5,498.4 L 486.5,529.1 L 463.0,558.4 L 487.5,552.8 L 492.0,539.7 L 506.1,543.8 L 508.6,532.7 L 523.1,521.6 L 539.1,531.7 L 554.6,522.6 L 568.6,501.5 L 571.6,507.0 L 592.2,498.9 L 610.2,477.8 L 605.7,477.3 L 606.2,461.2 Z`},
+  {idx:9,  cx:424.4, cy:618.2, path:`M 551.1,526.1 L 540.1,534.7 L 522.1,527.1 L 497.6,549.3 L 492.5,542.7 L 490.5,553.8 L 472.5,561.9 L 468.0,571.9 L 443.0,580.0 L 444.5,588.6 L 433.0,582.0 L 429.5,591.6 L 411.0,595.1 L 399.4,607.7 L 347.9,613.7 L 349.4,634.9 L 339.4,644.9 L 343.9,656.5 L 356.4,655.5 L 356.9,670.1 L 370.9,665.6 L 386.9,690.8 L 418.5,685.2 L 430.0,669.1 L 433.0,677.2 L 429.5,631.4 L 436.5,616.2 L 453.5,615.2 L 463.5,600.1 L 486.5,595.6 L 488.5,581.5 L 533.6,548.3 Z`},
+  {idx:10, cx:381.5, cy:750.8, path:`M 431.5,680.2 L 420.5,688.2 L 411.0,686.2 L 402.4,694.3 L 389.9,692.8 L 382.4,704.9 L 366.4,698.8 L 360.4,704.9 L 361.9,724.5 L 324.4,734.1 L 334.9,744.6 L 339.4,770.3 L 346.9,767.8 L 350.4,771.8 L 347.9,787.9 L 353.4,793.5 L 344.9,829.7 L 355.9,832.7 L 368.9,825.7 L 375.4,807.1 L 399.9,798.5 L 395.4,791.0 L 406.0,771.8 L 422.0,769.3 L 417.0,753.2 L 421.0,747.7 L 419.5,731.0 L 412.5,725.5 L 415.5,720.0 L 421.5,721.5 L 431.0,704.9 Z`},
+  {idx:11, cx:481.0, cy:462.9, path:`M 517.6,386.7 L 492.5,396.7 L 473.5,395.2 L 471.0,399.8 L 478.5,400.8 L 485.0,412.3 L 470.0,429.0 L 459.0,432.0 L 441.5,469.7 L 445.5,487.9 L 442.5,501.5 L 453.0,516.1 L 439.0,521.1 L 437.0,535.2 L 444.0,537.7 L 456.0,558.4 L 484.0,526.6 L 474.5,499.4 L 476.5,494.4 L 489.0,495.9 L 487.5,472.3 L 493.0,471.8 L 495.1,464.2 L 510.6,463.2 L 519.1,439.5 L 538.1,418.9 Z`},
+  {idx:12, cx:402.3, cy:559.1, path:`M 469.5,561.4 L 455.0,562.4 L 444.0,541.7 L 426.0,533.2 L 425.5,514.0 L 421.5,511.0 L 399.4,512.5 L 395.4,505.0 L 385.9,503.0 L 380.9,517.6 L 372.9,517.6 L 372.9,529.1 L 363.9,538.7 L 363.4,544.8 L 367.9,548.3 L 361.9,564.9 L 367.4,568.9 L 359.9,576.5 L 357.4,596.6 L 363.4,599.1 L 360.9,609.2 L 379.4,609.7 L 381.9,605.7 L 392.9,606.2 L 400.9,599.6 L 405.5,601.1 L 408.5,593.1 L 428.0,589.6 L 430.0,580.5 L 449.5,578.0 L 467.0,569.4 Z`},
+  {idx:13, cx:789.5, cy:266.6, path:`M 818.4,216.5 L 804.4,229.6 L 784.9,224.5 L 752.3,247.7 L 740.8,267.8 L 716.8,275.4 L 717.8,281.4 L 728.8,284.5 L 730.3,295.0 L 768.4,290.0 L 779.4,270.9 L 820.9,256.8 L 824.9,276.9 L 813.4,279.4 L 783.9,305.1 L 778.4,321.2 L 765.9,329.3 L 769.4,337.3 L 792.9,322.7 L 800.9,327.8 L 803.9,301.1 L 826.9,277.4 L 842.9,271.4 L 852.4,276.9 L 844.9,263.8 L 854.9,255.3 L 853.4,246.2 L 836.9,241.7 L 828.4,245.7 L 832.9,232.1 L 828.9,226.6 L 822.9,230.1 L 825.4,221.5 Z`},
+  {idx:14, cx:570.0, cy:340.3, path:`M 526.1,292.5 L 540.6,313.7 L 530.1,318.2 L 534.6,320.7 L 532.6,326.8 L 546.1,339.3 L 533.1,340.9 L 515.6,354.4 L 519.6,372.6 L 533.1,371.6 L 545.6,379.1 L 551.1,374.1 L 557.6,377.1 L 567.6,373.1 L 575.1,364.5 L 582.1,365.5 L 591.2,375.6 L 595.7,369.5 L 604.7,367.5 L 612.2,351.4 L 617.2,347.9 L 624.2,349.9 L 623.7,342.4 L 628.7,337.8 L 622.7,329.8 L 632.2,319.7 L 631.7,312.2 L 627.2,317.7 L 610.7,319.2 L 604.2,314.2 L 597.7,317.7 L 578.6,312.2 L 574.1,314.7 L 570.1,307.1 L 560.6,310.6 L 545.1,303.6 L 544.1,294.5 L 532.6,290.0 Z`},
+  {idx:15, cx:632.4, cy:388.3, path:`M 628.2,295.5 L 635.2,319.7 L 625.7,329.8 L 632.2,341.9 L 626.7,344.4 L 625.2,379.6 L 581.6,406.8 L 597.7,412.3 L 606.7,435.5 L 625.2,448.6 L 639.2,433.0 L 641.7,443.1 L 649.7,442.6 L 648.7,449.6 L 651.7,441.5 L 656.2,448.6 L 654.7,440.0 L 660.2,448.6 L 660.2,433.0 L 654.2,432.5 L 660.2,431.5 L 656.2,404.3 L 645.2,391.2 L 649.7,376.6 L 631.7,365.5 L 641.7,349.9 L 653.2,345.9 L 631.7,329.3 L 640.2,316.7 L 637.7,311.1 L 646.2,320.7 L 653.2,314.2 L 666.7,325.2 L 673.2,306.6 Z`},
+  {idx:16, cx:747.5, cy:309.1, path:`M 818.9,259.3 L 781.9,274.4 L 769.4,292.5 L 710.3,303.1 L 685.3,300.6 L 675.8,307.1 L 674.7,334.3 L 675.3,328.8 L 687.3,324.2 L 711.8,328.8 L 720.3,321.2 L 736.3,319.2 L 737.3,327.3 L 746.3,329.8 L 751.3,337.3 L 742.8,348.4 L 744.3,353.9 L 739.3,352.9 L 738.8,366.5 L 744.3,367.5 L 749.3,358.0 L 756.3,360.0 L 765.4,335.8 L 762.3,328.8 L 770.4,318.2 L 776.4,319.7 L 781.9,302.1 L 811.9,277.4 L 821.9,275.4 L 816.9,266.3 Z`},
+  {idx:17, cx:570.4, cy:396.6, path:`M 625.7,354.4 L 619.7,350.9 L 612.7,354.4 L 604.7,372.1 L 594.7,373.6 L 591.7,379.1 L 576.1,367.5 L 569.1,375.6 L 558.1,380.1 L 551.1,377.1 L 546.6,382.1 L 531.6,374.6 L 517.6,376.1 L 517.1,383.1 L 532.6,398.8 L 534.1,410.8 L 541.1,414.4 L 537.1,428.5 L 561.1,425.4 L 564.1,438.0 L 572.6,434.5 L 581.6,438.5 L 583.1,424.4 L 603.7,432.5 L 594.2,414.9 L 578.1,407.3 L 579.1,399.3 L 584.1,396.2 L 591.2,398.8 L 618.7,381.1 L 627.2,365.0 Z`},
+  {idx:18, cx:411.9, cy:216.3, path:`M 379.9,188.8 L 375.4,198.4 L 376.4,205.9 L 372.9,209.4 L 379.9,214.5 L 374.9,223.0 L 375.9,227.6 L 380.9,227.1 L 381.9,230.6 L 386.4,226.1 L 390.9,225.6 L 402.9,236.1 L 403.9,243.7 L 408.5,244.2 L 418.5,251.7 L 427.0,251.7 L 432.0,255.3 L 439.5,241.2 L 438.5,236.6 L 442.0,226.6 L 454.0,213.5 L 447.0,207.9 L 437.0,204.9 L 433.5,197.9 L 427.0,193.3 L 419.5,193.3 L 410.0,180.2 L 406.0,182.3 L 408.5,187.3 L 406.0,190.3 L 391.9,185.8 Z`},
+  {idx:19, cx:339.5, cy:241.2, path:`M 353.9,195.9 L 355.9,207.9 L 351.9,207.9 L 346.9,216.5 L 340.4,215.5 L 340.4,222.0 L 335.4,226.6 L 320.4,225.1 L 314.3,232.1 L 305.8,219.0 L 298.8,220.0 L 297.8,224.0 L 298.8,234.6 L 318.9,240.7 L 320.4,255.3 L 332.9,268.9 L 332.9,279.4 L 338.9,269.4 L 345.9,273.4 L 351.9,269.4 L 356.4,272.9 L 354.9,282.4 L 362.4,279.9 L 366.4,270.9 L 361.4,263.3 L 353.9,261.8 L 351.9,257.8 L 357.4,249.7 L 357.4,229.1 L 368.9,209.4 L 361.4,205.9 L 360.4,200.9 Z`},
+  {idx:20, cx:325.0, cy:767.1, path:`M 285.3,700.3 L 291.8,719.0 L 297.8,725.5 L 303.3,726.5 L 302.8,734.1 L 322.9,781.4 L 321.4,788.9 L 324.9,802.0 L 339.4,824.2 L 343.9,825.2 L 346.9,812.1 L 344.4,806.1 L 350.4,794.0 L 345.9,790.5 L 347.4,771.3 L 340.4,774.3 L 335.9,770.3 L 337.4,757.7 L 331.4,753.2 L 332.9,746.6 L 326.4,745.6 L 326.9,740.1 L 319.9,737.1 L 320.4,731.5 L 324.9,729.5 L 301.3,716.9 L 293.3,704.9 Z`},
+  {idx:21, cx:756.5, cy:394.5, path:`M 750.3,364.5 L 747.3,369.0 L 741.8,373.1 L 744.3,401.3 L 751.8,418.9 L 752.8,428.0 L 755.8,425.4 L 759.3,430.0 L 761.8,429.5 L 767.4,422.4 L 765.4,407.3 L 763.3,404.8 L 763.8,402.3 L 768.9,401.3 L 770.9,395.2 L 770.9,385.2 L 765.9,372.6 L 758.8,370.1 L 755.8,364.5 Z`},
+  {idx:22, cx:779.5, cy:352.0, path:`M 793.4,325.7 L 789.9,330.3 L 777.9,330.8 L 772.9,339.3 L 765.4,340.3 L 763.3,348.9 L 760.3,352.4 L 758.8,363.5 L 761.3,368.0 L 767.9,370.1 L 770.4,372.6 L 775.9,371.6 L 778.4,373.1 L 783.4,372.6 L 787.4,375.6 L 792.4,357.5 L 799.9,344.9 L 800.4,340.3 L 795.4,337.3 L 795.9,331.3 Z`},
+  {idx:23, cx:712.3, cy:336.8, path:`M 749.3,339.8 L 745.8,336.3 L 745.3,332.3 L 740.8,329.3 L 737.3,330.8 L 733.8,329.8 L 732.8,322.2 L 725.8,322.2 L 723.3,326.8 L 719.8,324.7 L 718.8,328.3 L 710.8,332.3 L 701.8,327.3 L 690.3,326.2 L 680.8,328.8 L 678.8,331.3 L 679.8,336.3 L 674.7,339.3 L 675.8,342.9 L 688.8,346.4 L 726.8,346.4 L 734.8,344.9 L 739.3,347.4 Z`},
+  {idx:24, cx:726.1, cy:385.0, path:`M 735.3,366.5 L 732.8,367.5 L 729.8,371.6 L 726.8,370.6 L 721.3,374.6 L 717.3,375.1 L 714.8,378.6 L 712.8,388.2 L 716.3,394.2 L 717.8,403.8 L 719.8,403.8 L 719.3,398.2 L 720.3,396.7 L 722.8,399.8 L 722.8,402.8 L 726.8,406.3 L 730.3,401.3 L 729.3,394.2 L 731.8,392.2 L 732.8,386.2 L 739.3,383.1 L 739.3,372.6 Z`},
+  {idx:25, cx:638.0, cy:282.5, path:`M 645.7,269.9 L 642.7,269.4 L 641.7,268.4 L 635.7,271.9 L 630.7,273.4 L 630.7,278.4 L 627.7,284.0 L 627.2,289.0 L 628.2,292.0 L 629.7,293.5 L 633.7,294.0 L 635.2,295.0 L 637.7,294.5 L 638.2,293.0 L 639.7,292.0 L 646.2,292.5 L 647.2,292.0 L 648.2,290.0 L 645.7,286.5 L 645.2,283.0 L 647.2,279.4 L 646.7,276.9 L 647.7,275.4 L 646.2,272.9 Z`},
+];
+
+// Build quick lookup: pathIdx → path data
+const pathMap = {};
+RAW_PATHS.forEach(p => pathMap[p.idx] = p);
+
+// Attach path + centroid to each state
+STATES.forEach(s => {
+  const p = pathMap[s.pathIdx];
+  s.svgPath = p.path;
+  s.cx = p.cx;
+  s.cy = p.cy;
+});
+
+// City data with SVG coordinates
+const CITIES = [
+  {id:"mumbai",      name:"Mumbai",        cx:152, cy:430, hint:"India's financial capital & Bollywood"},
+  {id:"delhi",       name:"New Delhi",     cx:300, cy:238, hint:"Capital of India"},
+  {id:"kolkata",     name:"Kolkata",       cx:620, cy:374, hint:"City of Joy, formerly Calcutta"},
+  {id:"chennai",     name:"Chennai",       cx:453, cy:598, hint:"Gateway of South India"},
+  {id:"bengaluru",   name:"Bengaluru",     cx:338, cy:636, hint:"Silicon Valley of India"},
+  {id:"hyderabad",   name:"Hyderabad",     cx:405, cy:538, hint:"City of Pearls, Charminar"},
+  {id:"ahmedabad",   name:"Ahmedabad",     cx:185, cy:355, hint:"Largest city in Gujarat"},
+  {id:"pune",        name:"Pune",          cx:262, cy:472, hint:"Oxford of the East"},
+  {id:"jaipur",      name:"Jaipur",        cx:258, cy:272, hint:"Pink City of Rajasthan"},
+  {id:"lucknow",     name:"Lucknow",       cx:418, cy:278, hint:"City of Nawabs, UP capital"},
+  {id:"patna",       name:"Patna",         cx:518, cy:302, hint:"Ancient Pataliputra on the Ganges"},
+  {id:"bhopal",      name:"Bhopal",        cx:352, cy:370, hint:"City of Lakes, Madhya Pradesh capital"},
+  {id:"varanasi",    name:"Varanasi",      cx:455, cy:288, hint:"Oldest living city, Ganga Ghats"},
+  {id:"amritsar",    name:"Amritsar",      cx:262, cy:178, hint:"Golden Temple, holy city of Sikhs"},
+  {id:"srinagar",    name:"Srinagar",      cx:295, cy:90,  hint:"Summer capital of J&K, Dal Lake"},
+  {id:"guwahati",    name:"Guwahati",      cx:712, cy:316, hint:"Gateway to Northeast India"},
+  {id:"kochi",       name:"Kochi",         cx:292, cy:740, hint:"Queen of the Arabian Sea, Kerala"},
+  {id:"nagpur",      name:"Nagpur",        cx:410, cy:420, hint:"Orange City, geographic center of India"},
+  {id:"visakhapatnam",name:"Visakhapatnam",cx:502, cy:535, hint:"Vizag, major port city of AP"},
+  {id:"coimbatore",  name:"Coimbatore",    cx:335, cy:700, hint:"Textile hub of South India"},
+];
+
+// ── GAME LOGIC ──
+let mode = 'states', questions = [], qIdx = 0;
+let score = 0, streak = 0, bestStreak = 0, correct = 0, wrong = 0;
+let answered = false;
+const TOTAL = 10;
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach((b,i)=>b.classList.toggle('active',['states','capitals','cities','mixed'][i]===m));
+  restartGame();
+}
+
+function buildQ() {
+  let pool = [];
+  if (mode==='states')   pool = STATES.map(s=>({type:'state',   name:s.name,     id:s.id,  hint:s.hint}));
+  if (mode==='capitals') pool = STATES.map(s=>({type:'capital',  name:s.capital,  id:s.id,  hint:`Capital of ${s.name}`}));
+  if (mode==='cities')   pool = CITIES.map(c=>({type:'city',     name:c.name,     id:c.id,  hint:c.hint}));
+  if (mode==='mixed') {
+    pool = [
+      ...STATES.slice(0,14).map(s=>({type:'state', name:s.name, id:s.id, hint:s.hint})),
+      ...CITIES.slice(0,8).map(c=>({type:'city', name:c.name, id:c.id, hint:c.hint}))
+    ];
+  }
+  for (let i=pool.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  return pool.slice(0,TOTAL);
+}
+
+function renderMap() {
+  const sg = document.getElementById('states-layer');
+  sg.innerHTML = '';
+  STATES.forEach(s => {
+    const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d', s.svgPath);
+    p.setAttribute('class','sp');
+    p.setAttribute('id','sp-'+s.id);
+    p.addEventListener('click', ()=>handleClick('state', s.id, s.name));
+    p.addEventListener('mouseenter', e=>showTip(e, s.name));
+    p.addEventListener('mouseleave', hideTip);
+    sg.appendChild(p);
+  });
+
+  const cg = document.getElementById('cities-layer');
+  cg.innerHTML = '';
+  if (mode==='cities'||mode==='mixed') {
+    CITIES.forEach(c=>{
+      const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+      g.setAttribute('class','city-g');
+      g.setAttribute('id','city-'+c.id);
+      const ring = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      ring.setAttribute('cx',c.cx); ring.setAttribute('cy',c.cy); ring.setAttribute('r','10');
+      ring.setAttribute('fill','rgba(245,200,66,0.15)'); ring.setAttribute('stroke','rgba(245,200,66,0.3)'); ring.setAttribute('stroke-width','1');
+      const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      dot.setAttribute('cx',c.cx); dot.setAttribute('cy',c.cy); dot.setAttribute('r','5');
+      dot.setAttribute('class','cdot');
+      g.appendChild(ring); g.appendChild(dot);
+      g.addEventListener('click',()=>handleClick('city',c.id,c.name));
+      g.addEventListener('mouseenter',e=>showTip(e,c.name));
+      g.addEventListener('mouseleave',hideTip);
+      cg.appendChild(g);
+    });
+  }
+
+  // State abbreviation labels
+  const ll = document.getElementById('labels-layer');
+  ll.innerHTML = '';
+  STATES.forEach(s=>{
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',s.cx); t.setAttribute('y',s.cy);
+    t.setAttribute('text-anchor','middle'); t.setAttribute('dominant-baseline','middle');
+    t.setAttribute('fill','rgba(255,255,255,0.35)');
+    t.setAttribute('font-size','8'); t.setAttribute('font-weight','700');
+    t.setAttribute('font-family','Nunito,sans-serif');
+    t.textContent = s.id;
+    ll.appendChild(t);
+  });
+}
+
+function showTip(e, name) {
+  const tip = document.getElementById('tip');
+  const wrap = document.getElementById('map-wrap');
+  const wr = wrap.getBoundingClientRect();
+  tip.textContent = name;
+  tip.classList.add('show');
+  tip.style.left = (e.clientX - wr.left + 10)+'px';
+  tip.style.top  = (e.clientY - wr.top  - 28)+'px';
+}
+function hideTip() { document.getElementById('tip').classList.remove('show'); }
+
+function showQ() {
+  answered = false;
+  const q = questions[qIdx];
+  document.getElementById('q-num-label').textContent = `Question ${qIdx+1} of ${TOTAL}`;
+  document.getElementById('q-text').textContent = q.name;
+  document.getElementById('q-hint').textContent = '💡 '+q.hint;
+  document.getElementById('qn').textContent = qIdx+1;
+  document.getElementById('prog').style.width = (qIdx/TOTAL*100)+'%';
+  document.getElementById('fb').className = 'feedback';
+  document.getElementById('btn-next').classList.remove('show');
+  document.querySelectorAll('.sp').forEach(p=>p.className='sp');
+  document.querySelectorAll('.city-g').forEach(g=>g.className='city-g');
+}
+
+function handleClick(type, id, name) {
+  if (answered) return;
+  const q = questions[qIdx];
+  let isCorrect = false;
+
+  if (type==='city') {
+    if (q.type!=='city') return;
+    isCorrect = q.id===id;
+    const el=document.getElementById('city-'+id);
+    if(el) el.className='city-g '+(isCorrect?'hit-correct':'hit-wrong');
+    if(!isCorrect) { const c=document.getElementById('city-'+q.id); if(c) c.className='city-g reveal'; }
+  } else {
+    if (q.type==='city') return;
+    isCorrect = q.id===id;
+    const el=document.getElementById('sp-'+id);
+    if(el) el.className='sp '+(isCorrect?'hit-correct':'hit-wrong');
+    if(!isCorrect) { const c=document.getElementById('sp-'+q.id); if(c) c.className='sp reveal'; }
+  }
+
+  const oks=['✅ Correct!','🎯 Spot on!','⭐ Excellent!','🌟 Perfect!','🔥 Nailed it!'];
+  const fb=document.getElementById('fb');
+  if(isCorrect){
+    correct++; streak++;
+    if(streak>bestStreak) bestStreak=streak;
+    const bonus=streak>=3?150:streak>=2?120:100;
+    score+=bonus;
+    fb.textContent=oks[Math.floor(Math.random()*oks.length)]+(streak>=3?' +150 (streak bonus!)':' +'+bonus+' pts');
+    fb.className='feedback ok show';
+  } else {
+    wrong++; streak=0;
+    fb.textContent='❌ Not quite — the correct location is shown in orange.';
+    fb.className='feedback no show';
+  }
+  document.getElementById('score-v').textContent=score;
+  document.getElementById('streak-v').textContent=streak;
+  answered=true;
+  document.getElementById('btn-next').classList.add('show');
+  hideTip();
+}
+
+function nextQ() {
+  qIdx++;
+  if(qIdx>=TOTAL){showResults();return;}
+  showQ();
+}
+
+function showResults() {
+  document.getElementById('map-wrap').style.display='none';
+  document.getElementById('qbox').style.display='none';
+  document.getElementById('fb').style.display='none';
+  document.querySelector('.scorebar').style.display='none';
+  const rs=document.getElementById('results');
+  rs.classList.add('show');
+  document.getElementById('final-score').textContent=score;
+  document.getElementById('rc').textContent=correct;
+  document.getElementById('rw').textContent=wrong;
+  document.getElementById('rs').textContent=bestStreak;
+  const pct=Math.round(correct/TOTAL*100);
+  const grades=[[90,'🏆 Geography Champion!','You know India like a seasoned traveler!'],[70,'🌟 Excellent Explorer!','You have great knowledge of India!'],[50,'👍 Good Effort!','Keep exploring, you\'ll master it!'],[0,'📚 Keep Learning!','Every wrong answer is a lesson!']];
+  const [,msg,sub]=grades.find(([t])=>pct>=t);
+  document.getElementById('grade-msg').textContent=msg;
+  document.getElementById('grade-sub').textContent=sub;
+}
+
+function restartGame() {
+  questions=buildQ(); qIdx=0; score=0; streak=0; bestStreak=0; correct=0; wrong=0;
+  document.getElementById('score-v').textContent=0;
+  document.getElementById('streak-v').textContent=0;
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('map-wrap').style.display='';
+  document.getElementById('qbox').style.display='';
+  document.getElementById('fb').style.display='';
+  document.querySelector('.scorebar').style.display='';
+  renderMap();
+  showQ();
+}
+
+restartGame();
+</script>
+</body>
+</html>
